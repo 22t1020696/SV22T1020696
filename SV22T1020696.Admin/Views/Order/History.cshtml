@@ -1,0 +1,37 @@
+﻿@model List<SV22T1020696.Models.Sales.OrderViewInfo>
+
+@{
+    ViewBag.Title = "Lịch sử đơn hàng";
+}
+
+<h2>Lịch sử đơn hàng</h2>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Mã đơn</th>
+            <th>Thời gian</th>
+            <th>Khách hàng</th>
+            <th>Tổng tiền</th>
+            <th>Trạng thái</th>
+            <th>Chi tiết</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var order in Model)
+        {
+            <tr>
+                <td>@order.OrderID</td>
+                <td>@order.OrderTime.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@order.CustomerName</td>
+                <td>@order.TotalPrice.ToString("N0") đ</td>
+                <td>
+                    <span class="badge @order.StatusCssClass">@order.StatusText</span>
+                </td>
+                <td>
+                    <a class="btn btn-sm btn-primary" href="@Url.Action("Detail", "Order", new { orderID = order.OrderID })">Xem</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

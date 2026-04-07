@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.1.72" />
+    <PackageReference Include="Microsoft.AspNetCore.Http" Version="2.3.9" />
+    <PackageReference Include="Microsoft.AspNetCore.Session" Version="2.3.9" />
+   
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SV22T1020696.BusinessLayers\SV22T1020696.BusinessLayers.csproj" />
+    <ProjectReference Include="..\SV22T1020696.DataLayers\SV22T1020696.DataLayers.csproj" />
+    <ProjectReference Include="..\SV22T1020696.Models\SV22T1020696.Models.csproj" />
+  </ItemGroup>
+
+</Project>

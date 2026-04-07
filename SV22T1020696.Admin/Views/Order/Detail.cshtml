@@ -1,0 +1,85 @@
+﻿@model SV22T1020696.Models.Sales.OrderDetailPageViewModel
+@{
+    var order = Model.Order;
+}
+
+<div class="row mb-3">
+    <div class="col text-end">
+        <div class="btn-group">
+            @* Nút Xử lý đơn hàng: Chỉ hiện nếu trạng thái không phải Hoàn tất, Bị hủy, Bị từ chối *@
+            @if (order.Status != OrderStatusEnum.Completed && order.Status != OrderStatusEnum.Canceled && order.Status != OrderStatusEnum.Rejected)
+            {
+                <div class="dropdown">
+                    <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-gear-wide-connected"></i> Xử lý đơn hàng
+                    </button>
+                    <ul class="dropdown-menu">
+                        @if (order.Status == OrderStatusEnum.New)
+                        {
+                            <li><a class="dropdown-item btn-modal" href="~/Order/Accept/@order.OrderID"><i class="bi bi-check-circle text-success"></i> Duyệt đơn hàng</a></li>
+                            <li><a class="dropdown-item btn-modal" href="~/Order/Reject/@order.OrderID"><i class="bi bi-slash-circle text-warning"></i> Từ chối đơn hàng</a></li>
+                            <li><a class="dropdown-item btn-modal" href="~/Order/Cancel/@order.OrderID"><i class="bi bi-x-circle text-danger"></i> Hủy đơn hàng</a></li>
+                        }
+                        @if (order.Status == OrderStatusEnum.Accepted || order.Status == OrderStatusEnum.Shipping)
+                        {
+                            <li><a class="dropdown-item btn-modal" href="~/Order/Shipping/@order.OrderID"><i class="bi bi-truck text-info"></i> Xác nhận giao hàng</a></li>
+                        }
+                        @if (order.Status == OrderStatusEnum.Shipping)
+                        {
+                            <li><a class="dropdown-item btn-modal" href="~/Order/Finish/@order.OrderID"><i class="bi bi-flag-fill text-primary"></i> Xác nhận hoàn tất</a></li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+
+        @if (order.Status == OrderStatusEnum.New || order.Status == OrderStatusEnum.Canceled || order.Status == OrderStatusEnum.Rejected)
+        {
+            <a href="~/Order/Delete/@order.OrderID" class="btn btn-danger ms-2" onclick="return confirm('Bạn có chắc chắn muốn xóa đơn hàng này?')">
+                <i class="bi bi-trash"></i> Xóa
+            </a>
+        }
+
+        <a href="~/Order" class="btn btn-secondary ms-2">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+    </div>
+</div>
+
+@* Khối 1: Thông tin khách hàng *@
+<div class="card card-info card-outline mb-3">
+    <div class="card-header"><h5 class="card-title mb-0">Thông tin khách hàng</h5></div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>Khách hàng:</strong> @order.CustomerName</p>
+                <p><strong>Email:</strong> @order.CustomerEmail</p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Tên giao dịch:</strong> @order.CustomerContactName</p>
+                <p><strong>Địa chỉ:</strong> @order.CustomerAddress</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Khối 2: Thông tin giao hàng (Phần bạn đang thiếu) *@
+<div class="card card-success card-outline mb-3">
+    <div class="card-header"><h5 class="card-title mb-0">Thông tin giao hàng</h5></div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>Người giao hàng:</strong> @(string.IsNullOrEmpty(order.ShipperName) ? "Chưa có" : order.ShipperName)</p>
+                <p><strong>Địa chỉ giao hàng:</strong> @order.DeliveryAddress</p>
+                <p><strong>Tỉnh / Thành:</strong> @order.DeliveryProvince</p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Điện thoại:</strong> @(string.IsNullOrEmpty(order.ShipperPhone) ? "N/A" : order.ShipperPhone)</p>
+                <p>
+                    <strong>Trạng thái:</strong>
+                    <span class="badge bg-info">@order.StatusCssClass</span>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

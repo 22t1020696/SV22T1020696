@@ -1,0 +1,356 @@
+﻿@model ProductSearchInput
+@{
+    ViewBag.Title = "Lập đơn hàng";
+}
+
+<div class="row">
+    <div class="col-4">
+        <div class="card card-outline card-primary h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-search"></i> Lựa chọn hàng cần bán</h5>
+            </div>
+            <div class="card-body">
+                <form id="formSearch" class="mb-3" method="get" action="~/Order/SearchProduct"
+                      data-target="searchResult" onsubmit="paginationSearch(event,this,1)">
+
+                    <input type="hidden" name="PageSize" value="20" />
+                    <input type="hidden" asp-for="CategoryID" />
+                    <input type="hidden" asp-for="SupplierID" />
+                    <input type="hidden" asp-for="MinPrice" />
+                    <input type="hidden" asp-for="MaxPrice" />
+
+                    <div class="input-group">
+                        <input class="form-control" asp-for="SearchValue" placeholder="Nhập tên mặt hàng..." autofocus />
+                        <button class="btn btn-primary"><i class="bi bi-search"></i></button>
+                    </div>
+                </form>
+                <div id="searchResult"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-8">
+        <div class="card card-outline card-warning mb-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-cart3"></i> Danh sách mặt hàng đã chọn</h5>
+            </div>
+            <div class="card-body">
+                <div id="cart">
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-outline card-info">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-person"></i> Thông tin khách hàng & nơi giao hàng</h5>
+            </div>
+            <div class="card-body">
+                <form id="formOrder" onsubmit="CreateOrder(event, this)">
+                    <div class="row mb-3">
+                        <label class="col-md-2 col-form-label">Khách hàng</label>
+                        <div class="col-md-10">
+                                <div class="row mb-3">
+                                    
+                                    <div class="col-md-10">
+                                    <select class="form-select" name="customerID">
+
+                                        <option value="0">-- Chọn khách hàng --</option>
+
+                                        <option value="4290">Bạch Văn Sáu</option>
+
+                                    </select>
+                                    </div>
+                                </div>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <label class="col-md-2 col-form-label">Người giao hàng</label>
+                        <div class="col-md-10">
+                            <select class="form-select" name="shipperID" asp-items="await SelectListHelper.Shippers()">
+                                <option value="0">-- Chọn người giao hàng --</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <label class="col-md-2 col-form-label">Tỉnh/thành</label>
+                        <div class="col-md-10">
+                            <select class="form-select" name="province" asp-items="await SelectListHelper.Provinces()"></select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <label class="col-md-2 col-form-label">Địa chỉ</label>
+                        <div class="col-md-10">
+                            <textarea class="form-control" name="address" rows="2" placeholder="Địa chỉ nhận hàng..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="text-end border-top pt-3">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle"></i> XÁC NHẬN LẬP ĐƠN HÀNG
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+                                document.addEventListener("DOMContentLoaded", function () {
+                                    paginationSearch(null, document.getElementById("formSearch"), @Model.Page);
+                                    ShowCart();
+                                });
+                                            function ShowCart() {
+                                    // 1. Xác định API endpoint
+                                    const url = '/Order/showCart';
+
+                                    // 2. Sử dụng Fetch để gọi API
+                                    fetch(url, {
+                                        method: 'GET', // Hoặc 'POST' tùy thuộc vào định nghĩa phía Backend của bạn
+                                        headers: {
+                                            'X-Requested-With': 'XMLHttpRequest' // Gửi header này để Server biết đây là AJAX (nếu cần)
+                                        }
+                                    })
+                                    .then(response => {
+                                        // Kiểm tra nếu phản hồi từ server không thành công (lỗi 404, 500,...)
+                                        if (!response.ok) {
+                                            throw new Error('Mạng không ổn định hoặc lỗi server: ' + response.status);
+                                        }
+                                        // Trả về nội dung dưới dạng text (thường là HTML Render từ PartialView)
+                                        return response.text();
+                                    })
+                                    .then(data => {
+                                        // 3. Tìm thẻ có id="cart" và hiển thị kết quả
+                                        const cartElement = document.getElementById('cart');
+                                        if (cartElement) {
+                                            cartElement.innerHTML = data;
+                                        }
+                                    })
+                                    .catch(error => {
+                                        // Xử lý lỗi nếu quá trình gọi API thất bại
+                                        console.error('Đã xảy ra lỗi khi tải giỏ hàng:', error);
+                                        document.getElementById('cart').innerHTML = '<p>Không thể tải giỏ hàng lúc này.</p>';
+                                    });
+                                }
+
+                        function addToCart(productID) {
+            const priceElement = document.getElementById('price_' + productID);
+            const qtyElement = document.getElementById('qty_' + productID);
+
+            if (!priceElement || !qtyElement) {
+                console.error("Không tìm thấy input giá hoặc số lượng");
+                return;
+            }
+
+            const price = priceElement.value;
+            const quantity = qtyElement.value;
+
+            fetch('/Order/AddCartItem', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: `productID=${productID}&quantity=${quantity}&salePrice=${price}`
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.code === 1) {
+                    ShowCart(); 
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(err => console.error("Lỗi:", err));
+        }
+
+                            function updateCartItem(event, form) {
+            event.preventDefault();
+
+            const url = '/Order/UpdateCartItem'; lưu
+            const formData = new FormData(form);
+
+            fetch(url, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.code === 1) {
+                    
+                    const modalElement = document.getElementById('dialogModal');
+                    const modalInstance = bootstrap.Modal.getInstance(modalElement);
+                    if (modalInstance) modalInstance.hide();
+
+                   
+                    ShowCart();
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert("Có lỗi xảy ra khi cập nhật mặt hàng.");
+            });
+        }
+
+
+                function deleteCartItem(id) {
+            if (!id || id == 0) {
+                alert("Mã sản phẩm không hợp lệ!");
+                return;
+            }
+
+            
+            fetch('/Order/DeleteCartItem?productID=' + id, {
+                method: 'POST', 
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => {
+                if (!response.ok) throw new Error("Lỗi kết nối server");
+                return response.json();
+            })
+            .then(data => {
+                if (data.code === 1) {
+                    
+                    const modalElement = document.getElementById('dialogModal');
+                    const modalInstance = bootstrap.Modal.getInstance(modalElement);
+                    if (modalInstance) {
+                        modalInstance.hide();
+                    }
+
+                   
+                    if (typeof ShowCart === "function") {
+                        ShowCart();
+                    } else {
+                        location.reload(); 
+                    }
+                } else {
+                    alert(data.message || "Xóa thất bại");
+                }
+            })
+            .catch(err => {
+                console.error("Lỗi:", err);
+                alert("Có lỗi xảy ra khi xóa mặt hàng.");
+            });
+        }
+
+
+
+
+                function CreateOrder(event, form) {
+            event.preventDefault();
+
+            
+            if (!confirm("Bạn có chắc chắn muốn lập đơn hàng này không?")) return;
+
+            const formData = new FormData(form);
+            const url = '/Order/CreateOrder'; 
+
+            fetch(url, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Lỗi server');
+                return response.json();
+            })
+            .then(data => {
+                if (data.code > 0) {
+                    alert("Chúc mừng! Đơn hàng mã số " + data.code + " đã được tạo thành công.");
+                   window.location.href = '/Order/Index';
+                } else {
+                    alert("Lỗi: " + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert("Đã xảy ra lỗi kỹ thuật khi lập đơn hàng.");
+            });
+        }
+
+
+                 function ClearCart() {
+            if (!confirm("Bạn có chắc chắn muốn xóa sạch giỏ hàng không?")) return;
+
+            const url = '/Order/ClearCart';
+
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Lỗi kết nối');
+                return response.json();
+            })
+            .then(data => {
+                if (data.code === 1) {
+                    
+                    const modalElement = document.getElementById('dialogModal');
+                    if (modalElement) {
+                        const modalInstance = bootstrap.Modal.getInstance(modalElement);
+                        if (modalInstance) modalInstance.hide();
+                       
+                    }
+
+                    
+                    if (typeof ShowCart === "function") {
+                        ShowCart();
+                    } else {
+                        window.location.reload();
+                    }
+
+                    console.log("Giỏ hàng đã được xóa sạch.");
+                } else {
+                    alert(data.message || "Lỗi khi xóa giỏ hàng");
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert("Đã xảy ra lỗi kỹ thuật.");
+            });
+        }
+                function openEditModal(id) {
+            // 1. Gọi API lấy PartialView "UpdateCartItem"
+            const url = `/Order/EditCartItem?productID=${id}`;
+
+            fetch(url)
+                .then(response => {
+                    if (!response.ok) throw new Error("Không thể tải thông tin sản phẩm");
+                    return response.text();
+                })
+                .then(html => {
+                    // 2. Đưa nội dung HTML vào trong thân Modal
+                    // Lưu ý: Bạn phải có 1 div id="dialogModal" chứa cấu trúc Bootstrap Modal ở đâu đó trong Layout hoặc Create.cshtml
+                    const modalBody = document.querySelector('#dialogModal .modal-content');
+                    if (modalBody) {
+                        modalBody.innerHTML = html;
+
+                        // 3. Hiển thị Modal (Bootstrap 5)
+                        const modalElement = document.getElementById('dialogModal');
+                        const modalInstance = new bootstrap.Modal(modalElement);
+                        modalInstance.show();
+                    } else {
+                        alert("Không tìm thấy vùng chứa Modal (#dialogModal)");
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert("Có lỗi xảy ra: " + err.message);
+                });
+        }
+    </script>
+}
+
+

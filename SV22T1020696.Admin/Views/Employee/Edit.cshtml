@@ -1,0 +1,84 @@
+﻿@model SV22T1020696.Models.HR.Employee
+
+@{
+    ViewBag.Title = ViewBag.Title ?? "Cập nhật nhân viên";
+}
+
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">@ViewBag.Title</h5>
+        </div>
+
+        <div class="card-body">
+
+            <!-- FORM -->
+            <form method="post" asp-controller="Employee" asp-action="SaveData" enctype="multipart/form-data">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="EmployeeID" />
+
+                <!-- HỌ TÊN -->
+                <div class="mb-3">
+                    <label class="form-label">Họ và tên *</label>
+                    <input type="text" asp-for="FullName" class="form-control" autofocus />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </div>
+
+                <!-- EMAIL -->
+                <div class="mb-3">
+                    <label class="form-label">Email *</label>
+                    <input type="email" asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <!-- ĐIỆN THOẠI -->
+                <div class="mb-3">
+                    <label class="form-label">Điện thoại</label>
+                    <input type="text" asp-for="Phone" class="form-control" />
+                </div>
+
+                <!-- ĐỊA CHỈ -->
+                <div class="mb-3">
+                    <label class="form-label">Địa chỉ</label>
+                    <input type="text" asp-for="Address" class="form-control" />
+                </div>
+
+                <!-- ẢNH -->
+                <div class="mb-3">
+                    <label class="form-label">Ảnh nhân viên</label>
+                    <input type="file" name="uploadPhoto" class="form-control" />
+                </div>
+
+                <!-- TRẠNG THÁI -->
+                <div class="mb-3 form-check">
+                    <input type="checkbox" asp-for="IsWorking" class="form-check-input" />
+                    <label class="form-check-label">Đang làm việc</label>
+                </div>
+
+                <!-- HIỂN THỊ LỖI -->
+                <div class="mb-3">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                </div>
+
+                <!-- NÚT -->
+                <div class="mt-3">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i>
+                        Lưu dữ liệu
+                    </button>
+
+                    <a href="~/Employee" class="btn btn-secondary ms-2">
+                        Quay lại
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

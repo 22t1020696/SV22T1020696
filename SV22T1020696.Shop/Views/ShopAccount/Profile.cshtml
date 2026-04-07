@@ -1,0 +1,59 @@
+﻿@model SV22T1020696.Models.Partner.Customer
+
+
+
+@{
+
+    ViewData["Title"] = "Hồ sơ khách hàng";
+
+}
+
+
+
+<h2>Hồ sơ khách hàng</h2>
+
+
+
+<div class="card mb-3" style="max-width: 600px;">
+
+    <div class="card-header bg-primary text-white">
+
+        Thông tin cá nhân
+
+    </div>
+
+    <div class="card-body">
+
+        <p><b>Tên đăng nhập:</b> @Model.CustomerName</p>
+
+        <p><b>Họ và tên:</b> @Model.ContactName</p>
+
+        <p><b>Email:</b> @Model.Email</p>
+
+        <p><b>Số điện thoại:</b> @Model.Phone</p>
+
+        <p><b>Địa chỉ:</b> @Model.Address, @Model.Province</p>
+
+    </div>
+
+</div>
+
+
+
+
+
+<div class="d-flex gap-2">
+
+    <a asp-controller="ShopProduct" asp-action="Index" class="btn btn-secondary">
+
+        ← Trang chủ
+
+    </a>
+
+    <a asp-controller="ShopAccount" asp-action="EditProfile" class="btn btn-primary">
+
+        ✏️ Chỉnh sửa hồ sơ
+
+    </a>
+
+</div>

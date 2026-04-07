@@ -1,0 +1,46 @@
+﻿@model SV22T1020696.Models.Sales.OrderViewInfo
+@{
+    Layout = Context.Request.Headers["X-Requested-With"] == "XMLHttpRequest" ? null : "_Layout";
+}
+
+<div class="modal-header text-bg-success">
+    <h5 class="modal-title">
+        <i class="bi bi-check-circle-fill me-2"></i> Xác nhận hoàn tất đơn hàng
+    </h5>
+    @if (Layout == null)
+    {
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+    }
+</div>
+
+<form asp-controller="Order" asp-action="FinishPost" asp-route-id="@Model.OrderID" method="post">
+    <div class="modal-body text-center">
+        <div class="mb-3">
+            <i class="bi bi-patch-check text-success" style="font-size: 4rem;"></i>
+        </div>
+        <div class="alert alert-success">
+            <p class="mb-0">
+                Bạn có chắc chắn xác nhận đơn hàng <strong>#@Model.OrderID</strong> đã được giao thành công và hoàn tất không?
+            </p>
+        </div>
+        <div class="d-inline-block border rounded p-2 bg-light text-start w-100">
+            <div><strong>Khách hàng:</strong> @Model.CustomerName</div>
+            <div><strong>Trạng thái hiện tại:</strong> <span class="badge bg-primary">Đang giao</span></div>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg"></i> Xác nhận hoàn tất
+        </button>
+
+        @if (Layout == null)
+        {
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+        }
+        else
+        {
+            <a href="~/Order/Detail/@Model.OrderID" class="btn btn-secondary">Quay lại</a>
+        }
+    </div>
+</form>

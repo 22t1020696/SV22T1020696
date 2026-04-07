@@ -1,0 +1,48 @@
+﻿@model SV22T1020696.Models.Sales.OrderViewInfo
+@{
+    // Nếu là yêu cầu AJAX (mở từ trang Detail) thì không dùng Layout
+    // Nếu truy cập trực tiếp URL thì nạp Layout để có CSS Bootstrap
+    Layout = Context.Request.Headers["X-Requested-With"] == "XMLHttpRequest" ? null : "_Layout";
+}
+
+<div class="modal-header text-bg-info">
+    <h5 class="modal-title">
+        <i class="bi bi-truck me-2"></i> Chọn người giao hàng cho đơn hàng #@Model.OrderID
+    </h5>
+    @if (Layout == null)
+    {
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+    }
+</div>
+
+@* Gửi đến action ShippingPost theo đúng Controller *@
+<form asp-controller="Order" asp-action="ShippingPost" asp-route-id="@Model.OrderID" method="post">
+    <div class="modal-body">
+        <div class="mb-3">
+            <label class="form-label fw-bold">Người giao hàng</label>
+            @* Cần thuộc tính name="shipperId" để khớp với tham số trong Controller *@
+            <select class="form-select" name="shipperId" required>
+                <option value="">-- Chọn người giao hàng ---</option>
+                <option value="1">Giao hàng Tiết kiệm</option>
+                <option value="2">Tín Thành</option>
+                <option value="3">Viettel Express</option>
+            </select>
+            <div class="form-text text-muted">Vui lòng chọn đơn vị vận chuyển để bắt đầu giao hàng.</div>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-bicycle"></i> Xác nhận giao hàng
+        </button>
+
+        @if (Layout == null)
+        {
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+        }
+        else
+        {
+            <a href="~/Order/Detail/@Model.OrderID" class="btn btn-secondary">Quay lại</a>
+        }
+    </div>
+</form>

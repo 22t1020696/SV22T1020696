@@ -1,0 +1,256 @@
+﻿@model SV22T1020696.Models.Catalog.ProductSearchResult
+@{
+    ViewBag.Title = "Cửa hàng";
+}
+
+<div class="container mt-3">
+    <div class="card">
+        <div class="card-body">
+
+            <!-- ===== FORM TÌM KIẾM ===== -->
+            <form id="formSearch" method="get" action="~/ShopProduct/Index">
+                <input type="hidden" name="PageSize" value="@Model.PageSize" />
+                <input type="hidden" name="Page" id="currentPage" value="@Model.Page" />
+
+                <div class="row g-2">
+
+                    <!-- Loại hàng -->
+                    <div class="col-md-3">
+                        <label>Loại hàng</label>
+                        <select class="form-select" name="CategoryID" onchange="doSearch(1)">
+                            <option value="0">-- Tất cả --</option>
+                            @foreach (var item in ViewBag.Categories)
+                            {
+                                <option value="@item.CategoryID"
+                                        selected="@(item.CategoryID == Model.CategoryID)">
+                                    @item.CategoryName
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <!-- Khoảng giá -->
+                    <div class="col-md-3">
+                        <label>Khoảng giá</label>
+                        <div class="input-group">
+                            <input type="text" name="MinPrice" value="@Model.MinPrice" class="form-control" placeholder="Từ" />
+                            <span class="input-group-text">-</span>
+                            <input type="text" name="MaxPrice" value="@Model.MaxPrice" class="form-control" placeholder="Đến" />
+                        </div>
+                    </div>
+
+                    <!-- Tên -->
+                    <div class="col-md-4">
+                        <label>Tên mặt hàng</label>
+                        <div class="input-group">
+                            <input type="text" name="SearchValue" value="@Model.SearchValue"
+                                   class="form-control" placeholder="Nhập tên..." />
+                            <button class="btn btn-primary"
+                                type="submit">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end justify-content-end">
+                        <div class="dropdown">
+                            <button class="btn btn-primary dropdown-toggle" type="button" id="cartDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-cart"></i> Giỏ hàng (<span id="cartCount">0</span>)
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end p-2" aria-labelledby="cartDropdown" style="min-width:300px; max-height:400px; overflow-y:auto;" id="cartItemsDropdown">
+                                <li>Đang tải...</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                </div>
+            </form>
+
+            <!-- ===== KẾT QUẢ ===== -->
+            <div class="mt-3">
+                <p>Có <b>@Model.RowCount</b> sản phẩm</p>
+
+                <div class="row">
+                    @foreach (var item in Model.DataItems)
+                    {
+                        <div class="col-md-3 mb-3">
+                            <div class="card h-100 shadow-sm">
+
+                                <!-- Ảnh -->
+                                <a href="~/ShopProduct/Details/@item.ProductID">
+                                    <img src="~/images/products/@(string.IsNullOrEmpty(item.Photo) ? "nophoto.png" : item.Photo)"
+                                         class="card-img-top"
+                                         style="height:180px; object-fit:cover" />
+                                </a>
+
+                                <div class="card-body">
+                                    <!-- Tên -->
+                                    <h6>
+                                        <a href="~/ShopProduct/Details/@item.ProductID" class="text-decoration-none">
+                                            @item.ProductName
+                                        </a>
+                                    </h6>
+
+                                    <!-- Giá -->
+                                    <p class="text-danger fw-bold">
+                                        @item.Price.ToString("N0") đ
+                                    </p>
+                                </div>
+
+                                <div class="card-footer text-center">
+                                    <!-- MUA NGAY -->
+                                    <button class="btn btn-sm btn-danger btnBuyNow"
+                                            data-id="@item.ProductID"
+                                            data-name="@item.ProductName"
+                                            data-price="@item.Price"
+                                            data-photo="@(string.IsNullOrEmpty(item.Photo) ? "nophoto.png" : item.Photo)">
+                                        Mua ngay
+                                    </button>
+
+                                    <!-- THÊM GIỎ -->
+                                    <button class="btn btn-sm btn-success btnAddCart"
+                                            data-id="@item.ProductID"
+                                            data-name="@item.ProductName"
+                                            data-price="@item.Price"
+                                            data-photo="@(string.IsNullOrEmpty(item.Photo) ? "nophoto.png" : item.Photo)">
+                                        Thêm giỏ
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- PHÂN TRANG -->
+                @if (Model.PageCount > 1)
+                {
+                    <ul class="pagination justify-content-center">
+                        @foreach (var p in Model.GetDisplayPages(3))
+                        {
+                            if (p.IsEllipsis)
+                            {
+                                <li class="page-item disabled"><span class="page-link">...</span></li>
+                            }
+                            else
+                            {
+                                <li class="page-item @(p.IsCurrent ? "active" : "")">
+                                    <a class="page-link" href="javascript:;" onclick="doSearch(@p.Page)">
+                                        @p.Page
+                                    </a>
+                                </li>
+                            }
+                        }
+                    </ul>
+                }
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function doSearch(page) {
+            document.getElementById("currentPage").value = page;
+            document.getElementById("formSearch").submit();
+        }
+
+        // ===== LOAD GIỎ HÀNG =====
+        function loadCart() {
+            $.get('/ShopProduct/GetCartItems', function (res) {
+
+                $('#cartCount').text(res.count);
+
+                let html = '';
+
+                        if (res.items.length === 0) {
+            html = `
+                <li class="text-center p-2">Giỏ hàng trống</li>
+                <li>
+                    <a href="/ShopProduct/Index" class="btn btn-sm btn-primary w-100">
+                        ← Quay lại mua hàng
+                    </a>
+                </li>
+            `;
+        }
+                 else {
+                    res.items.forEach(item => {
+                        html += `
+                            <li class="d-flex align-items-center mb-2">
+                                <img src="/images/products/${item.photo}"
+                                     style="width:50px;height:50px;object-fit:cover;margin-right:10px;">
+                                <div class="flex-grow-1">
+                                    <b>${item.productName}</b><br/>
+                                    ${item.quantity} x ${item.salePrice.toLocaleString()} đ
+                                </div>
+                                <button class="btn btn-sm btn-danger btnRemove" data-id="${item.productID}">x</button>
+                            </li>
+                        `;
+                    });
+
+                    html += `<li><hr/></li>`;
+                    html += `<li><a href="/ShopProduct/ShowCart" class="dropdown-item text-center">Xem giỏ hàng</a></li>`;
+                }
+
+                $('#cartItemsDropdown').html(html);
+            });
+        }
+
+        $(document).ready(function () {
+
+            // load lần đầu
+            loadCart();
+
+            // ===== THÊM GIỎ =====
+            $('.btnAddCart').click(function () {
+                const id = $(this).data('id');
+                const name = $(this).data('name');
+                const price = $(this).data('price');
+                const photo = $(this).data('photo');
+
+                $.post('/ShopProduct/AddToCart', {
+                    productID: id,
+                    quantity: 1,
+                    salePrice: price,
+                    productName: name,
+                    photo: photo
+                }, function (res) {
+                    alert(res.message);
+                    loadCart(); // 🔥 cập nhật giỏ ngay
+                });
+            });
+
+            // ===== MUA NGAY =====
+            $('.btnBuyNow').click(function () {
+                const id = $(this).data('id');
+                const name = $(this).data('name');
+                const price = $(this).data('price');
+                const photo = $(this).data('photo');
+
+                $.post('/ShopProduct/AddToCart', {
+                    productID: id,
+                    quantity: 1,
+                    salePrice: price,
+                    productName: name,
+                    photo: photo
+                }, function () {
+                    window.location.href = '/ShopProduct/ShowCart';
+                });
+            });
+
+            // ===== CLICK GIỎ =====
+            $('#cartDropdown').click(function () {
+                loadCart();
+            });
+
+            // ===== XÓA TRONG DROPDOWN =====
+            $(document).on('click', '.btnRemove', function () {
+                let id = $(this).data('id');
+
+                $.post('/ShopProduct/DeleteCartItem', { productID: id }, function () {
+                    loadCart();
+                });
+            });
+
+        });
+    </script>
+}

@@ -1,0 +1,212 @@
+﻿@model List<SV22T1020696.Models.Cart.CartItem>
+
+@{
+    ViewBag.Title = "Giỏ hàng";
+}
+
+<div class="container mt-4">
+    <h3 class="mb-0">🛒 Giỏ hàng của bạn</h3>
+
+    <div class="ms-auto" style="width:100px; text-align:right;">
+        <button id="btnClearCart" class="btn btn-warning w-100">
+            Xóa tất cả
+        </button>
+    </div>ton>
+    </div>
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info text-center">
+            🛒 Giỏ hàng đang trống
+            <br /><br />
+            <a href="/ShopProduct/Index" class="btn btn-primary">
+                ← Quay lại mua hàng
+            </a>
+        </div>
+    }
+    else
+    {
+        <table class="table table-bordered align-middle text-center">
+            <thead class="table-light">
+                <tr>
+                    <th>Ảnh</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Giá</th>
+                    <th width="150">Số lượng</th>
+                    <th>Thành tiền</th>
+                    <th width="100">Xóa</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr data-id="@item.ProductID">
+                        <td>
+                            <img src="~/images/products/@item.Photo"
+                                 style="width:70px;height:70px;object-fit:cover" />
+                        </td>
+                        <td>@item.ProductName</td>
+                        <td class="price">@item.SalePrice.ToString("N0") đ</td>
+
+                        <!-- SỐ LƯỢNG -->
+                        <td>
+                            <div class="input-group">
+                                <button class="btn btn-outline-secondary btnDecrease">-</button>
+                                <input type="text" class="form-control text-center quantity" value="@item.Quantity" />
+                                <button class="btn btn-outline-secondary btnIncrease">+</button>
+                            </div>
+                        </td>
+
+                        <!-- THÀNH TIỀN -->
+                        <td class="total">
+                            @(item.Quantity* item.SalePrice).ToString("N0") đ
+                        </td>
+
+                        <!-- XÓA -->
+                        <td>
+                            <button class="btn btn-danger btnDelete">X</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- TỔNG TIỀN -->
+        <div class="text-end">
+            <h4>Tổng tiền: <span id="grandTotal"></span></h4>
+        </div>
+
+        <!-- BUTTON -->
+        <div class="mt-3 d-flex justify-content-between">
+            <a href="~/ShopProduct/Index" class="btn btn-secondary">
+                ← Tiếp tục mua
+            </a>
+
+        <button class="btn btn-primary" onclick="goToCheckout()">
+            <i class="bi bi-cart-check"></i> Đặt mua
+        </button>
+        </div>
+    }
+
+
+@section scripts {
+    <script>
+        function formatMoney(n) {
+            return n.toLocaleString('vi-VN') + " đ";
+        }
+
+        // Tính tổng tiền
+        function calculateTotal() {
+            let total = 0;
+            $('tbody tr').each(function() {
+                let price = parseFloat($(this).find('.price').text().replace(/\D/g, ''));
+                let qty = parseInt($(this).find('.quantity').val());
+                let rowTotal = price * qty;
+                $(this).find('.total').text(formatMoney(rowTotal));
+                total += rowTotal;
+            });
+            $('#grandTotal').text(formatMoney(total));
+        }
+
+        $(document).ready(function() {
+
+            calculateTotal();
+
+            // Tăng số lượng
+            $('.btnIncrease').click(function() {
+                let row = $(this).closest('tr');
+                let input = row.find('.quantity');
+                input.val(parseInt(input.val()) + 1);
+                updateCart(row);
+            });
+
+            // Giảm số lượng
+            $('.btnDecrease').click(function() {
+                let row = $(this).closest('tr');
+                let input = row.find('.quantity');
+                let value = parseInt(input.val());
+                if (value > 1) {
+                    input.val(value - 1);
+                    updateCart(row);
+                }
+            });
+
+            // Thay đổi trực tiếp
+            $('.quantity').change(function() {
+                let row = $(this).closest('tr');
+                updateCart(row);
+            });
+
+            // Xóa 1 sản phẩm
+            $('.btnDelete').click(function() {
+                let row = $(this).closest('tr');
+                let id = row.data('id');
+
+                if (!confirm("Xóa sản phẩm này?")) return;
+
+                $.ajax({
+                    url: '/ShopProduct/DeleteCartItem',
+                    type: 'POST',
+                    data: { productID: id },
+                    success: function() {
+                        row.remove();
+                        calculateTotal();
+                    }
+                });
+            });
+
+            // Xóa toàn bộ
+            $('#btnClearCart').click(function() {
+                if (!confirm("Xóa toàn bộ giỏ hàng?")) return;
+
+                $.ajax({
+                    url: '/ShopProduct/ClearCart',
+                    type: 'POST',
+                    success: function() {
+                        location.reload();
+                    }
+                });
+            });
+                    $('#btnCheckout').click(function () {
+
+            if ($('tbody tr').length === 0) {
+                alert("Giỏ hàng trống!");
+                return;
+            }
+
+            if (!confirm("Xác nhận đặt hàng?")) return;
+
+            // 🔥 demo: xóa giỏ + thông báo
+            $.post('/Cart/Clear', function () {
+                alert("Đặt hàng thành công!");
+                window.location.href = '/ShopProduct/Index';
+            });
+        });
+
+            // Update cart
+            function updateCart(row) {
+                let id = row.data('id');
+                let qty = parseInt(row.find('.quantity').val());
+
+                $.ajax({
+                    url: '/Cart/Update',
+                    type: 'POST',
+                    data: { productID: id, quantity: qty },
+                    success: function() {
+                        calculateTotal();
+                    }
+                });
+            }
+                    
+                
+        });
+        function goToCheckout() {
+            if ($('tbody tr').length === 0) {
+                alert("Giỏ hàng trống!");
+                return;
+            }
+
+            // 👉 CHUYỂN SANG TRANG NHẬP THÔNG TIN
+            window.location.href = "/Order/Checkout";
+        }
+    </script>
+}

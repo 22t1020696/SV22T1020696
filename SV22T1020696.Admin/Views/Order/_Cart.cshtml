@@ -1,0 +1,59 @@
+﻿@model List<OrderDetailViewInfo>
+
+@if (Model == null || !Model.Any())
+{
+    <p class="text-muted text-center">Giỏ hàng trống</p>
+}
+else
+{
+    var total = Model.Sum(x => x.Quantity * x.SalePrice);
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Tên hàng</th>
+                <th>SL</th>
+                <th>Giá</th>
+                <th>Thành tiền</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.ProductName</td>
+                    <td>@item.Quantity</td>
+                    <td>@item.SalePrice</td>
+                    <td>@(item.Quantity* item.SalePrice)</td>
+                    <td>
+                        <!-- Nút sửa -->
+                        <button class="btn btn-sm btn-warning"
+                                onclick="openEditModal(@item.ProductID)">
+                            Sửa
+                        </button>
+
+                        <!-- Nút xóa -->
+                        <button class="btn btn-sm btn-danger"
+                                onclick="deleteCartItem(@item.ProductID)">
+                            Xóa
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <!-- Tổng tiền -->
+    <div class="text-end fw-bold text-danger">
+        Tổng tiền: @total
+    </div>
+
+    <!-- Nút xóa tất cả -->
+    <div class="text-end mt-2">
+        <button class="btn btn-danger" onclick="ClearCart()">
+            Xóa toàn bộ giỏ hàng
+        </button>
+    </div>
+}
+

@@ -1,0 +1,154 @@
+﻿@model List<SV22T1020696.Models.Cart.CartItem>
+
+@{
+    ViewBag.Title = "Thanh toán";
+}
+
+<div class="container mt-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">🛒 Thanh toán đơn hàng</h3>
+        <a href="/ShopProduct/Index" class="btn btn-secondary">
+            ← Tiếp tục mua
+        </a>
+    </div>
+
+    <!-- GIỎ HÀNG -->
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="alert alert-warning text-center">
+            Giỏ hàng trống
+        </div>
+    }
+    else
+    {
+        <table class="table table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>Tên hàng</th>
+                    <th width="120">Số lượng</th>
+                    <th width="150">Giá</th>
+                    <th width="150">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    decimal total = 0;
+                }
+                @foreach (var item in Model)
+                {
+                    var money = item.Quantity * item.SalePrice;
+                    total += money;
+
+                    <tr>
+                        <td>@item.ProductName</td>
+                        <td>@item.Quantity</td>
+                        <td>@item.SalePrice.ToString("N0")</td>
+                        <td>@money.ToString("N0")</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="table-warning">
+                    <th colspan="3">Tổng tiền</th>
+                    <th>@total.ToString("N0")</th>
+                </tr>
+            </tfoot>
+        </table>
+
+        <!-- FORM ĐẶT HÀNG -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <strong>📦 Thông tin giao hàng</strong>
+            </div>
+            <div class="card-body">
+
+                <form id="formOrder">
+
+                    <!-- TÊN -->
+                    <div class="mb-3">
+                        <label>👤 Họ tên *</label>
+                        <input type="text" name="CustomerName" class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label>📞 SĐT *</label>
+                        <input type="text" name="CustomerPhone" class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label>📍 Địa chỉ *</label>
+                        <input type="text" name="DeliveryAddress" class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label>🏙️ Tỉnh *</label>
+                        <select name="DeliveryProvince" class="form-control" required>
+                            <option value="">-- Chọn tỉnh --</option>
+                            @foreach (var p in ViewBag.Provinces)
+                            {
+                                <option value="@p.ProvinceName">@p.ProvinceName</option>
+                            }
+                        </select>
+                    </div>
+
+                    <!-- BUTTON -->
+                    <button type="button" id="btnSubmitOrder" class="btn btn-success w-100">
+                        ✔ Xác nhận đặt hàng
+                    </button>
+
+                </form>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $("#btnSubmitOrder").click(function (e) {
+                e.preventDefault(); // Chặn hành động mặc định
+
+                const form = document.getElementById("formOrder");
+                const formData = new FormData(form);
+
+                // 1. Kiểm tra dữ liệu (Validate)
+                if (!formData.get("CustomerName") || !formData.get("CustomerPhone") || !formData.get("DeliveryAddress")) {
+                    alert("Vui lòng nhập đầy đủ thông tin giao hàng!");
+                    return;
+                }
+
+                if (!confirm("Bạn xác nhận muốn đặt hàng chứ?")) return;
+
+                // 2. Vô hiệu hóa nút để tránh bấm nhiều lần
+                const $btn = $(this);
+                $btn.prop("disabled", true).text("Đang xử lý...");
+
+                // 3. Gửi dữ liệu bằng Fetch
+                fetch('@Url.Action("Create", "Order")', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(res => {
+                    if (!res.ok) throw new Error("Lỗi kết nối Server (" + res.status + ")");
+                    return res.json();
+                })
+                .then(data => {
+                    if (data.code > 0) {
+                        alert("🎉 Đặt hàng thành công!");
+                        window.location.href = '@Url.Action("History", "Order")';
+                    } else {
+                        alert("Lỗi: " + data.message);
+                        $btn.prop("disabled", false).text("✔ Xác nhận đặt hàng");
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert("Có lỗi xảy ra. Hãy kiểm tra Console (F12) hoặc liên hệ admin.");
+                    $btn.prop("disabled", false).text("✔ Xác nhận đặt hàng");
+                });
+            });
+        });
+    </script>
+}

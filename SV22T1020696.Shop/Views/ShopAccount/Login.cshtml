@@ -1,0 +1,25 @@
+﻿@{
+    ViewBag.Title = "Đăng nhập";
+}
+
+<div class="container mt-5" style="max-width:400px">
+    <h3 class="text-center mb-3">🔐 Đăng nhập</h3>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">@ViewBag.Error</div>
+    }
+
+    <form method="post">
+        <input name="email" class="form-control mb-2" placeholder="Email" />
+        <input name="password" type="password" class="form-control mb-2" placeholder="Mật khẩu" />
+
+        <button class="btn btn-success">Đăng nhập</button>
+
+        <p class="text-danger">@ViewBag.Error</p>
+    </form>
+
+    <div class="text-center mt-3">
+        <a href="/ShopAccount/Register">Chưa có tài khoản? Đăng ký</a>
+    </div>
+</div>

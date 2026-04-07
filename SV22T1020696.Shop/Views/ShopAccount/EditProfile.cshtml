@@ -1,0 +1,104 @@
+﻿@model SV22T1020696.Models.Partner.Customer
+@using SV22T1020696.Models.DataDictionary
+
+@{
+    ViewData["Title"] = "Chỉnh sửa hồ sơ";
+    // Ép kiểu an toàn để tránh lỗi NullReferenceException nếu ViewBag trống
+    var provinces = ViewBag.Provinces as List<Province> ?? new List<Province>();
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Chỉnh sửa hồ sơ</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            <div asp-validation-summary="All"></div>
+        </div>
+    }
+
+    <div class="card shadow-sm" style="max-width: 600px;">
+        <div class="card-body">
+            <form asp-controller="ShopAccount" asp-action="EditProfile" method="post">
+                @Html.AntiForgeryToken()
+
+                @* 1. Trường ẩn cực kỳ quan trọng *@
+                <input type="hidden" asp-for="CustomerID" />
+
+                @* 2. Tên đăng nhập (Readonly) *@
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Tên đăng nhập</label>
+                    <input type="hidden" asp-for="CustomerName" class="form-control bg-light" readonly />
+                </div>
+
+                @* 3. Họ và tên người liên hệ *@
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Họ và tên người liên hệ</label>
+                    <input asp-for="ContactName" class="form-control" placeholder="Nhập họ và tên..." required />
+                    <span asp-validation-for="ContactName" class="text-danger"></span>
+                </div>
+
+                @* 4. Email (Readonly) *@
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Email</label>
+                    <input type="hidden" asp-for="Email" type="email" class="form-control bg-light" readonly />
+                </div>
+
+                @* 5. Số điện thoại *@
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Số điện thoại</label>
+                    <input asp-for="Phone" class="form-control" placeholder="Nhập số điện thoại..." />
+                </div>
+
+                @* 6. Địa chỉ *@
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Địa chỉ</label>
+                    <input asp-for="Address" class="form-control" placeholder="Số nhà, tên đường..." />
+                </div>
+
+                @* 7. Tỉnh/Thành (Sửa từ input sang select để tránh lỗi khóa ngoại) *@
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Tỉnh/Thành</label>
+                    <select asp-for="Province" class="form-select" required>
+                        <option value="">-- Chọn Tỉnh/Thành --</option>
+                        @foreach (var p in provinces)
+                        {
+                            @* So sánh để tự động chọn (selected) tỉnh cũ của khách hàng *@
+                            if (p.ProvinceName == Model.Province)
+                            {
+                                <option value="@p.ProvinceName" selected>@p.ProvinceName</option>
+                            }
+                            else
+                            {
+                                <option value="@p.ProvinceName">@p.ProvinceName</option>
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="Province" class="text-danger"></span>
+                </div>
+
+                @* 8. Nút bấm *@
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Lưu thay đổi
+                    </button>
+                    <a asp-controller="ShopAccount" asp-action="Profile" class="btn btn-secondary">
+                        ← Hủy
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

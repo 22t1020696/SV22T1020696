@@ -1,0 +1,60 @@
+﻿@model List<SV22T1020696.Models.Sales.OrderViewInfo>
+
+@{
+    ViewBag.Title = "Lịch sử mua hàng";
+}
+
+<h2>Lịch sử mua hàng</h2>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="alert alert-info">
+        Bạn chưa có đơn hàng nào.
+    </div>
+}
+else
+{
+    <table class="table table-bordered table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Mã đơn</th>
+                <th>Thời gian</th>
+                <th>Địa chỉ</th>
+                <th>Trạng thái</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>#@item.OrderID</td>
+
+                    <td>
+                        @item.OrderTime.ToString("dd/MM/yyyy HH:mm")
+                    </td>
+
+                    <td>
+                        @item.DeliveryAddress, @item.DeliveryProvince
+                    </td>
+
+                    <td>
+                        <span class="badge @item.StatusCssClass">
+                            <i class="@item.StatusIcon me-1"></i>
+                            @item.StatusText
+                        </span>
+                    </td>
+
+                    <td>
+                        <a asp-controller="Order"
+                           asp-action="Details"
+                           asp-route-orderID="@item.OrderID"
+                           class="btn btn-sm btn-info">
+                            Xem chi tiết
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

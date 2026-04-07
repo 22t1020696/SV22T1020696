@@ -1,0 +1,27 @@
+﻿@model SV22T1020696.Models.Partner.Customer
+@{
+    ViewBag.Title = "Đăng ký";
+}
+
+<div class="container mt-5" style="max-width:400px">
+    <h3 class="text-center mb-3">📝 Đăng ký</h3>
+
+    <form method="post">
+        <input asp-for="CustomerName" placeholder="Họ tên" class="form-control mb-2" />
+        <input asp-for="Email" placeholder="Email" class="form-control mb-2" />
+        <input asp-for="Password" type="password" placeholder="Mật khẩu" class="form-control mb-2" />
+
+        <input name="confirmPassword" type="password" placeholder="Nhập lại mật khẩu" class="form-control mb-2" />
+
+        <input asp-for="Address" placeholder="Địa chỉ" class="form-control mb-2" />
+        <input asp-for="Phone" placeholder="SĐT" class="form-control mb-2" />
+
+        <button class="btn btn-primary">Đăng ký</button>
+
+        <p class="text-danger">@ViewBag.Error</p>
+    </form>
+
+    <div class="text-center mt-3">
+        <a href="/ShopAccount/Login">Đã có tài khoản? Đăng nhập</a>
+    </div>
+</div>

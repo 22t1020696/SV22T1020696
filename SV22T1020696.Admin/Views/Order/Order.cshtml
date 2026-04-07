@@ -1,0 +1,199 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Danh sách đơn hàng</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: #f2f6fc
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 220px;
+            position: fixed;
+            height: 100%;
+            background: #1e88e5;
+            color: white;
+            padding: 20px
+        }
+
+            .sidebar div {
+                margin: 15px 0
+            }
+
+        /* MAIN */
+        .main {
+            margin-left: 240px;
+            padding: 20px
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+
+        /* BUTTON */
+        .btn {
+            background: #1e88e5;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer
+        }
+
+            .btn:hover {
+                background: #1565c0
+            }
+
+        /* STATUS TAG */
+        .tag {
+            padding: 5px 10px;
+            border-radius: 15px;
+            color: white;
+            font-size: 12px
+        }
+
+        .s0 {
+            background: #90a4ae
+        }
+        /* Mới tạo */
+        .s1 {
+            background: #fbc02d;
+            color: black
+        }
+
+        .s2 {
+            background: #42a5f5
+        }
+
+        .s3 {
+            background: #29b6f6
+        }
+
+        .s4 {
+            background: #1e88e5
+        }
+
+        .s5 {
+            background: #ef5350
+        }
+
+        /* TABLE */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-top: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 6px rgba(0,0,0,.1)
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee
+        }
+
+        th {
+            background: #e3f2fd
+        }
+
+        tr:hover {
+            background: #f5faff
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h3>SoBanHang</h3>
+        <div><b>Đơn hàng</b></div>
+        <div>Sản phẩm</div>
+        <div>Khách hàng</div>
+        <div>Kho</div>
+    </div>
+
+    <div class="main">
+
+        <div class="header">
+            <h2>Danh sách đơn hàng</h2>
+            <button class="btn" onclick="location.href='order-create.html'">
+                + Tạo đơn hàng
+            </button>
+        </div>
+
+        <!-- BỘ LỌC TRẠNG THÁI -->
+        <div style="margin-top:15px">
+            <button class="btn">Tất cả</button>
+            <button class="btn">Mới tạo</button>
+            <button class="btn">Chờ xác nhận</button>
+            <button class="btn">Đã duyệt</button>
+            <button class="btn">Đang giao</button>
+            <button class="btn">Đã giao</button>
+            <button class="btn">Đã huỷ</button>
+        </div>
+
+        <!-- BẢNG ĐƠN HÀNG -->
+        <table>
+            <tr>
+                <th>Mã đơn</th>
+                <th>Khách hàng</th>
+                <th>Ngày tạo</th>
+                <th>Tổng tiền</th>
+                <th>Trạng thái</th>
+                <th>Hành động</th>
+            </tr>
+
+            <tr>
+                <td>#DH001</td>
+                <td>Nguyễn Văn A</td>
+                <td>06/02/2026</td>
+                <td>220.000đ</td>
+                <td><span class="tag s1">Chờ xác nhận</span></td>
+                <td><button class="btn">Xem</button></td>
+            </tr>
+
+            <tr>
+                <td>#DH002</td>
+                <td>Trần Thị B</td>
+                <td>05/02/2026</td>
+                <td>540.000đ</td>
+                <td><span class="tag s3">Đang giao</span></td>
+                <td><button class="btn">Xem</button></td>
+            </tr>
+
+            <tr>
+                <td>#DH003</td>
+                <td>Lê Văn C</td>
+                <td>04/02/2026</td>
+                <td>120.000đ</td>
+                <td><span class="tag s4">Đã giao</span></td>
+                <td><button class="btn">Xem</button></td>
+            </tr>
+
+            <tr>
+                <td>#DH004</td>
+                <td>Phạm Thị D</td>
+                <td>03/02/2026</td>
+                <td>300.000đ</td>
+                <td><span class="tag s5">Đã huỷ</span></td>
+                <td><button class="btn">Xem</button></td>
+            </tr>
+        </table>
+
+    </div>
+</body>
+</html>
+

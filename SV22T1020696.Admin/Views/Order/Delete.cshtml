@@ -1,0 +1,46 @@
+﻿@model SV22T1020696.Models.Sales.OrderViewInfo
+@{
+    // Nếu gọi qua AJAX (modal) thì Layout = null
+    // Nếu truy cập trực tiếp URL thì nạp _Layout để có CSS Bootstrap
+    Layout = Context.Request.Headers["X-Requested-With"] == "XMLHttpRequest" ? null : "_Layout";
+}
+
+<div class="modal-header text-bg-danger">
+    <h5 class="modal-title">
+        <i class="bi bi-trash3-fill me-2"></i> Xóa đơn hàng
+    </h5>
+    @if (Layout == null)
+    {
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+    }
+</div>
+
+@* Gửi yêu cầu xóa đến action DeletePost *@
+<form asp-controller="Order" asp-action="DeletePost" asp-route-id="@Model.OrderID" method="post">
+    <div class="modal-body text-center">
+        <div class="mb-3">
+            <i class="bi bi-exclamation-octagon text-danger" style="font-size: 4rem;"></i>
+        </div>
+        <div class="alert alert-danger">
+            Bạn có chắc chắn muốn xóa đơn hàng <strong>#@Model.OrderID</strong> của khách hàng <strong>@Model.CustomerName</strong> không?
+        </div>
+        <p class="text-muted small">
+            <i class="bi bi-info-circle"></i> Lưu ý: Hành động này không thể hoàn tác.
+        </p>
+    </div>
+
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-check-lg"></i> Xác nhận xóa
+        </button>
+
+        @if (Layout == null)
+        {
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+        }
+        else
+        {
+            <a href="~/Order/Detail/@Model.OrderID" class="btn btn-secondary">Quay lại</a>
+        }
+    </div>
+</form>

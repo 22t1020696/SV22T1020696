@@ -1,0 +1,68 @@
+﻿@model SV22T1020696.Models.Sales.OrderViewInfo
+@{
+    Layout = Context.Request.Headers["X-Requested-With"] == "XMLHttpRequest" ? null : "_Layout";
+
+    var currentEmployeeId = ViewBag.EmployeeID?.ToString();
+    var currentEmployeeName = ViewBag.EmployeeName?.ToString() ?? "N/A";
+    bool isValidEmployee = !string.IsNullOrEmpty(currentEmployeeId) && currentEmployeeId != "0";
+}
+
+<div class="modal-header text-bg-danger">
+    <h5 class="modal-title">
+        <i class="bi bi-slash-circle me-2"></i> Xác nhận từ chối đơn hàng
+    </h5>
+    @if (Layout == null)
+    {
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+    }
+</div>
+
+<form asp-controller="Order" asp-action="RejectPost" asp-route-id="@Model.OrderID" method="post">
+    @* Quan trọng: Truyền employeeId vào đây để POST nhận được *@
+    <input type="hidden" name="employeeId" value="@currentEmployeeId" />
+
+    <div class="modal-body">
+        @if (!isValidEmployee)
+        {
+            <div class="alert alert-warning text-center">
+                <i class="bi bi-exclamation-triangle-fill fs-2"></i><br />
+                <strong>Lỗi xác thực:</strong> Không tìm thấy thông tin nhân viên thao tác.
+                Vui lòng đăng nhập lại.
+            </div>
+        }
+        else
+        {
+            <div class="text-center mb-3">
+                <i class="bi bi-person-x-fill text-danger" style="font-size: 3rem;"></i>
+            </div>
+            <div class="alert alert-danger text-center">
+                Xác nhận từ chối đơn hàng <strong>#@Model.OrderID</strong> của khách hàng <strong>@Model.CustomerName</strong>?
+            </div>
+
+            <div class="card bg-light">
+                <div class="card-body p-2 text-center">
+                    <small class="text-muted">Nhân viên thực hiện:</small><br />
+                    <strong>@currentEmployeeName</strong>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="modal-footer">
+        @if (isValidEmployee)
+        {
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-check-lg"></i> Xác nhận từ chối
+            </button>
+        }
+
+        @if (Layout == null)
+        {
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+        }
+        else
+        {
+            <a href="~/Order/Detail/@Model.OrderID" class="btn btn-secondary">Quay lại</a>
+        }
+    </div>
+</form>

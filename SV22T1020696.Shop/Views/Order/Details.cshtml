@@ -1,0 +1,72 @@
+﻿@model List<SV22T1020696.Models.Sales.OrderDetailViewInfo>
+
+@{
+    var order = ViewBag.Order as SV22T1020696.Models.Sales.OrderViewInfo;
+    ViewBag.Title = "Chi tiết đơn hàng";
+}
+
+<a asp-controller="Order" asp-action="History" class="btn btn-secondary mt-3">
+    ← Quay lại
+</a>
+
+<h2>Chi tiết đơn hàng #@order?.OrderID</h2>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <p><b>Thời gian:</b> @order?.OrderTime.ToString("dd/MM/yyyy HH:mm")</p>
+        <p><b>Khách hàng:</b> @order?.CustomerName</p>
+        <p><b>Địa chỉ:</b> @order?.DeliveryAddress, @order?.DeliveryProvince</p>
+
+        <p>
+            <b>Trạng thái:</b>
+            <span class="badge @order?.StatusCssClass">
+                <i class="@order?.StatusIcon me-1"></i>
+                @order?.StatusText
+            </span>
+        </p>
+    </div>
+</div>
+
+<h4>Danh sách sản phẩm</h4>
+
+<table class="table table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>Tên sản phẩm</th>
+            <th class="text-center">Số lượng</th>
+            <th class="text-end">Giá</th>
+            <th class="text-end">Thành tiền</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.ProductName</td>
+                    <td class="text-center">@item.Quantity</td>
+                    <td class="text-end">@item.Price.ToString("N0") đ</td>
+                    <td class="text-end">@item.Amount.ToString("N0") đ</td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="4" class="text-center">Không có sản phẩm</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h4 class="text-end">
+    Tổng tiền:
+    <span class="text-danger">
+        @Model.Sum(x => x.Amount).ToString("N0") đ
+    </span>
+</h4>
+
+<a asp-controller="Order" asp-action="History" class="btn btn-secondary mt-3">
+    ← Quay lại
+</a>

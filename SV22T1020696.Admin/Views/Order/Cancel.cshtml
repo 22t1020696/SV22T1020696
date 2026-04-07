@@ -1,0 +1,58 @@
+﻿@model SV22T1020696.Models.Sales.OrderViewInfo
+@{
+    Layout = Context.Request.Headers["X-Requested-With"] == "XMLHttpRequest" ? null : "_Layout";
+
+    var empName = ViewBag.EmployeeName;
+    var empId = ViewBag.EmployeeID;
+}
+
+<div class="modal-header text-bg-warning">
+    <h5 class="modal-title">
+        <i class="bi bi-x-circle-fill me-2"></i> Xác nhận hủy đơn hàng
+    </h5>
+    @if (Layout == null)
+    {
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    }
+</div>
+
+<form asp-controller="Order" asp-action="CancelPost" asp-route-id="@Model.OrderID" method="post">
+    <div class="modal-body">
+        <div class="text-center mb-3">
+            <i class="bi bi-exclamation-triangle text-warning" style="font-size: 3rem;"></i>
+        </div>
+        <div class="alert alert-warning text-center">
+            Bạn có thực sự muốn hủy đơn hàng <strong>#@Model.OrderID</strong> không?
+        </div>
+
+        @* Hiển thị thông tin nhân viên xử lý *@
+        <div class="card bg-light">
+            <div class="card-body p-2 text-center">
+                <small class="text-muted italic">Nhân viên thực hiện:</small><br />
+                <span class="fw-bold text-primary">@empName</span>
+            </div>
+        </div>
+
+        <div class="mt-2 text-muted small text-center">
+            <i class="bi bi-info-circle"></i> Trạng thái sẽ chuyển thành <strong>"Đã hủy"</strong>.
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        @if (empId != "0")
+        {
+            <button type="submit" class="btn btn-warning">
+                <i class="bi bi-check-lg"></i> Xác nhận hủy
+            </button>
+        }
+
+        @if (Layout == null)
+        {
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+        }
+        else
+        {
+            <a href="~/Order/Detail/@Model.OrderID" class="btn btn-secondary">Quay lại</a>
+        }
+    </div>
+</form>
